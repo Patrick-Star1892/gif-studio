@@ -8,7 +8,7 @@
 <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2064%2064%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22g%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%221%22%20y2%3D%221%22%3E%3Cstop%20offset%3D%220%22%20stop-color%3D%22%237c5cff%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%2322d3ee%22%2F%3E%3C%2FlinearGradient%3E%3C%2Fdefs%3E%3Crect%20width%3D%2264%22%20height%3D%2264%22%20rx%3D%2216%22%20fill%3D%22url(%23g)%22%2F%3E%3Cpath%20d%3D%22M43.6%2018.2A18%2018%200%201%200%2050%2031%22%20fill%3D%22none%22%20stroke%3D%22%23fff%22%20stroke-width%3D%224.5%22%20stroke-linecap%3D%22round%22%2F%3E%3Cpath%20d%3D%22M50%2022l7%2011H43z%22%20fill%3D%22%23fff%22%2F%3E%3Cpath%20d%3D%22M28%2025l12%207-12%207z%22%20fill%3D%22%23fff%22%2F%3E%3C%2Fsvg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Anton&family=Bebas+Neue&family=Oswald:wght@400;700&family=Montserrat:wght@400;700;900&family=Pacifico&family=Lobster&family=Permanent+Marker&family=Press+Start+2P&family=Roboto:wght@400;700&family=Playfair+Display:ital,wght@0,400;0,700;1,400;1,700&family=Caveat:wght@400;700&family=Bangers&family=Orbitron:wght@700&family=Creepster&family=Fredoka:wght@600&family=Special+Elite&family=Righteous&family=Bungee&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Anton&family=Bebas+Neue&family=Oswald:wght@400;700&family=Montserrat:wght@400;700;900&family=Pacifico&family=Lobster&family=Permanent+Marker&family=Press+Start+2P&family=Roboto:wght@400;700&family=Playfair+Display:ital,wght@0,400;0,700;1,400;1,700&family=Caveat:wght@400;700&family=Bangers&family=Orbitron:wght@700&family=Creepster&family=Fredoka:wght@600&family=Special+Elite&family=Righteous&family=Bungee&family=Luckiest+Guy&family=Rye&family=VT323&family=Black+Ops+One&family=Monoton&family=Great+Vibes&family=Nosifer&family=Abril+Fatface&family=Gochi+Hand&display=swap" rel="stylesheet">
 <script>try{var _t=localStorage.getItem("gs_theme")||"ember"; if(_t!=="aurora") document.documentElement.setAttribute("data-theme",_t);}catch(e){}</script>
 <style>
 :root{
@@ -144,6 +144,8 @@ body.bin-collapsed .binrail{display:block;writing-mode:vertical-rl;transform:rot
 .bingrip:hover::after,.bingrip.drag::after{background:var(--accent)}
 .gapsp{flex:none;height:var(--vh,56px);border-radius:8px;background:repeating-linear-gradient(135deg,#07080c 0 7px,#0e1017 7px 14px);border:1px dashed #2c3247;color:#5a6280;font-size:10.5px;display:flex;align-items:center;justify-content:center;overflow:hidden;white-space:nowrap;margin-right:2px}
 .ghostb{background:repeating-linear-gradient(135deg,rgba(var(--accent-rgb),.18) 0 7px,rgba(var(--accent-rgb),.07) 7px 14px);border:1px dashed rgba(var(--accent-rgb),.65);color:var(--text);opacity:.95}
+.nudge{animation:nudge .55s ease 4}
+@keyframes nudge{0%,100%{box-shadow:0 0 0 0 rgba(var(--accent-rgb),.0)}50%{box-shadow:0 0 0 7px rgba(var(--accent-rgb),.45)}}
 .snapline{position:absolute;top:0;bottom:0;width:2px;margin-left:-1px;background:var(--accent2);z-index:12;pointer-events:none;border-radius:1px;box-shadow:0 0 8px rgba(var(--accent2-rgb),.8)}
 body.resizing{user-select:none;cursor:ew-resize}
 .tlabels{flex:none;width:var(--lw,68px);background:var(--tl);border:1px solid var(--line);border-right:0;border-radius:12px 0 0 12px;overflow:hidden}
@@ -330,8 +332,8 @@ input[type=range].lv::-moz-range-thumb{box-sizing:border-box;width:20px;height:2
   html,body{height:auto;min-height:100%}
   body{overflow:auto;display:block}
   header{position:sticky;top:0;z-index:30;height:52px;gap:8px;padding:0 10px}
-  .brand span,.fname,#newBtn,#openBtn,.themebtn{font-size:0}
-  .brand span{display:none}.fname,#openBtn{display:none}
+  .brand span,.fname,#newBtn,.themebtn{font-size:0}
+  .brand span{display:none}.fname{display:none}
   .themebtn,.btn.eco{padding:8px 11px;gap:0}.btn.eco{font-size:0}.btn.eco .dot{margin:0}
   .themebtn .sw{width:18px;height:18px}
   #newBtn{font-size:13px;padding:8px 11px}
@@ -373,16 +375,15 @@ input[type=range].lv::-moz-range-thumb{box-sizing:border-box;width:20px;height:2
 </head>
 <body>
 
-<div class="clogbg" id="clogBg" hidden><div class="clog" role="dialog" aria-label="Changelog"><h3>What's new <button id="clogX" title="Close">✕</button></h3><h4>A0.1.6</h4><ul><li>Boomerang preview: a ghost block on the timeline and back-and-forth playback</li></ul><h4>A0.1.5</h4><ul><li>Media panel sits beside the preview only, so the timeline gets the full width</li></ul><h4>A0.1.4</h4><ul><li>Undo / redo (buttons, Ctrl+Z, Ctrl+Shift+Z, Ctrl+Y)</li><li>Drag clips by their body</li><li>Trimming leaves empty space instead of shifting clips</li><li>Crop is Free by default for every clip</li><li>Version label in the header</li></ul><h4>A0.1.3</h4><ul><li>Media panel for imports (drag or + to add to the timeline)</li><li>Free clip placement with black gaps, snapping and Close gap</li></ul><h4>A0.1.2</h4><ul><li>Resizable side panel and track-name column</li><li>Theme menu fixed on mobile</li><li>Trim before / after buttons next to the timeline on mobile</li></ul><h4>A0.1.1</h4><ul><li>Mobile layout and scroll-safe sliders and timeline</li><li>Colour themes (Aurora, Ember, Sunset, Mocha, Forest)</li><li>Pinned text and shapes can hide when out of sight, plus cover areas</li><li>Save As dialog, size by height, favicon, GitHub Pages hosting</li></ul><h4>A0.1.0</h4><ul><li>Foundation: GIF (gifski), WebP and MP4 export</li><li>Multi-clip timeline with video, text and sound tracks, zoom and resizable height</li><li>Color tab, text, shapes, emotes and motion pin</li><li>Preview speeds from reverse 8× to forward 8×</li></ul></div></div>
+<div class="clogbg" id="clogBg" hidden><div class="clog" role="dialog" aria-label="Changelog"><h3>What's new <button id="clogX" title="Close">✕</button></h3><h4>A0.1.7</h4><ul><li>Open file removed from the top bar (use the Media panel)</li><li>Text and shape bars can be dragged across the whole timeline, even onto other clips</li><li>Top Export button first opens the Output panel, then exports on the next press</li><li>10 new text quick styles and 9 new fonts (6 old styles removed)</li><li>Timeline tip text removed</li></ul><h4>A0.1.6</h4><ul><li>Boomerang preview: a ghost block on the timeline and back-and-forth playback</li></ul><h4>A0.1.5</h4><ul><li>Media panel sits beside the preview only, so the timeline gets the full width</li></ul><h4>A0.1.4</h4><ul><li>Undo / redo (buttons, Ctrl+Z, Ctrl+Shift+Z, Ctrl+Y)</li><li>Drag clips by their body</li><li>Trimming leaves empty space instead of shifting clips</li><li>Crop is Free by default for every clip</li><li>Version label in the header</li></ul><h4>A0.1.3</h4><ul><li>Media panel for imports (drag or + to add to the timeline)</li><li>Free clip placement with black gaps, snapping and Close gap</li></ul><h4>A0.1.2</h4><ul><li>Resizable side panel and track-name column</li><li>Theme menu fixed on mobile</li><li>Trim before / after buttons next to the timeline on mobile</li></ul><h4>A0.1.1</h4><ul><li>Mobile layout and scroll-safe sliders and timeline</li><li>Colour themes (Aurora, Ember, Sunset, Mocha, Forest)</li><li>Pinned text and shapes can hide when out of sight, plus cover areas</li><li>Save As dialog, size by height, favicon, GitHub Pages hosting</li></ul><h4>A0.1.0</h4><ul><li>Foundation: GIF (gifski), WebP and MP4 export</li><li>Multi-clip timeline with video, text and sound tracks, zoom and resizable height</li><li>Color tab, text, shapes, emotes and motion pin</li><li>Preview speeds from reverse 8× to forward 8×</li></ul></div></div>
 <header>
-  <div class="brand"><div class="logo"></div><span>GIF Studio</span><button class="ver" id="verBtn" title="Version. Click to see what changed. If this is old after an update, refresh with Ctrl+Shift+R">A0.1.6</button></div>
+  <div class="brand"><div class="logo"></div><span>GIF Studio</span><button class="ver" id="verBtn" title="Version. Click to see what changed. If this is old after an update, refresh with Ctrl+Shift+R">A0.1.7</button></div>
   <div class="fname" id="fname"></div>
   <div class="spacer"></div>
   <button class="btn undoBtn" title="Undo (Ctrl+Z)" disabled><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14L4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg></button><button class="btn redoBtn" title="Redo (Ctrl+Shift+Z or Ctrl+Y)" disabled><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M15 14l5-5-5-5"/><path d="M20 9H10a6 6 0 0 0 0 12h3"/></svg></button>
   <div class="themewrap"><button class="btn themebtn" id="themeBtn" title="Change the colour theme"><span class="sw" id="themeSw"></span>Theme</button><div class="thememenu" id="themeMenu" hidden></div></div>
   <button class="btn eco" id="ecoBtn" title="Eco mode: exports use just one CPU core, so games and other apps keep running smoothly. Exports take longer."><span class="dot"></span>Eco mode</button>
   <button class="btn" id="newBtn" title="Start over with an empty editor">New GIF</button>
-  <button class="btn" id="openBtn">Open file</button>
   <button class="btn primary" id="exportBtn" disabled>
     <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m0 0l-5-5m5 5l5-5M4 20h16"/></svg>
     Export GIF
@@ -447,7 +448,6 @@ input[type=range].lv::-moz-range-thumb{box-sizing:border-box;width:20px;height:2
       </div>
       <div class="tlmain"><div class="tlabels" id="tlLabels"></div><div class="tlscroll" id="tlScroll"><div class="tlinner" id="tlInner"><div class="ruler" id="tlRuler"></div><div class="track" id="tlTrack"></div><div class="otrack" id="tlOver"></div><div class="atrack" id="tlAudio"></div><div class="phead" id="tlHead"><i class="hit"></i></div></div></div><div class="lblgrip" id="lblGrip" title="Drag to resize the track names (double-click to reset)"></div></div>
       <div class="hints">
-        <span>Drag on the timeline or the <b style="color:#fff">white line</b> to seek · <b style="color:#ffd24d">yellow edges</b> trim · drag a clip to move it anywhere (empty space stays black) · drag text/shape bars to retime them</span>
         <span><kbd>S</kbd> split</span><span><kbd>J</kbd><kbd>K</kbd><kbd>L</kbd> reverse / pause / faster</span><span><kbd>Space</kbd> play</span><span><kbd>I</kbd>/<kbd>O</kbd> trim before/after the white line</span><span><kbd>←</kbd><kbd>→</kbd> step frame</span>
       </div>
     </div>
@@ -2650,7 +2650,16 @@ const FONTS=[
   ['Fredoka','"Fredoka","Comic Sans MS",sans-serif'],
   ['Bungee','"Bungee",Impact,sans-serif'],
   ['Creepster','"Creepster",Impact,cursive'],
-  ['Special Elite','"Special Elite","Courier New",monospace']
+  ['Special Elite','"Special Elite","Courier New",monospace'],
+  ['Luckiest Guy','"Luckiest Guy",Impact,cursive'],
+  ['Rye','"Rye",Georgia,serif'],
+  ['VT323','"VT323","Courier New",monospace'],
+  ['Black Ops One','"Black Ops One",Impact,sans-serif'],
+  ['Monoton','"Monoton",Impact,sans-serif'],
+  ['Great Vibes','"Great Vibes",cursive'],
+  ['Nosifer','"Nosifer",Impact,cursive'],
+  ['Abril Fatface','"Abril Fatface",Georgia,serif'],
+  ['Gochi Hand','"Gochi Hand","Comic Sans MS",cursive']
 ];
 const stackOf=n=>(FONTS.find(f=>f[0]===n)||FONTS[0])[1];
 const fontStr=it=>`${it.italic?'italic ':''}${it.bold?'700':'400'} ${it.size}px ${stackOf(it.font)}`;
@@ -2658,8 +2667,6 @@ function ensureFont(it){ try{ document.fonts.load(fontStr(it),it.text||'A'); }ca
 FONTS.forEach(([n])=>{ const o=document.createElement('option'); o.value=n; o.textContent=n; o.style.fontFamily=stackOf(n); $('#t-font').appendChild(o); });
 
 const PRESETS=[
-  {name:'Meme',style:{font:'Anton',bold:false,italic:false,upper:true,color:'#ffffff',stroke:7,strokeColor:'#000000',shadow:false,bg:false}},
-  {name:'Pop',style:{font:'Bangers',bold:false,italic:false,upper:true,color:'#ffe14d',stroke:9,strokeColor:'#e11d48',shadow:true,bg:false}},
   {name:'Handwritten',style:{font:'Caveat',bold:true,italic:false,upper:false,color:'#ffffff',stroke:3,strokeColor:'#111111',shadow:true,bg:false}},
   {name:'Retro',style:{font:'Press Start 2P',bold:false,italic:false,upper:true,color:'#fde047',stroke:0,shadow:true,bg:false}},
   {name:'Elegant',style:{font:'Playfair Display',bold:false,italic:true,upper:false,color:'#ffffff',stroke:0,shadow:true,bg:false}},
@@ -2667,15 +2674,21 @@ const PRESETS=[
   {name:'Neon Pink',style:{font:'Orbitron',bold:false,upper:true,color:'#ffffff',stroke:0,shadow:false,glow:true,glowColor:'#ff2bd6'}},
   {name:'Neon Blue',style:{font:'Righteous',bold:false,upper:false,color:'#e8ffff',stroke:0,shadow:false,glow:true,glowColor:'#00e5ff'}},
   {name:'Matrix',style:{font:'Press Start 2P',bold:false,upper:false,color:'#39ff14',stroke:0,shadow:false,glow:true,glowColor:'#39ff14'}},
-  {name:'Fire',style:{font:'Anton',bold:false,upper:true,color:'#ffcf33',stroke:5,strokeColor:'#c1121f',shadow:false,glow:true,glowColor:'#ff5a00'}},
   {name:'Ice',style:{font:'Montserrat',bold:true,upper:false,color:'#eaf8ff',stroke:2,strokeColor:'#1b6a9c',shadow:false,glow:true,glowColor:'#6fd3ff'}},
-  {name:'Gold',style:{font:'Playfair Display',bold:true,upper:false,color:'#ffd43b',stroke:3,strokeColor:'#5c3b00',shadow:true}},
   {name:'Bubble',style:{font:'Fredoka',bold:false,upper:false,color:'#ffffff',stroke:12,strokeColor:'#ff4fa3',shadow:true}},
   {name:'Graffiti',style:{font:'Permanent Marker',bold:false,upper:false,color:'#7cff6b',stroke:6,strokeColor:'#0b3d0b',shadow:true}},
-  {name:'Horror',style:{font:'Creepster',bold:false,upper:false,color:'#d90429',stroke:4,strokeColor:'#000000',shadow:true}},
-  {name:'Typewriter',style:{font:'Special Elite',bold:false,upper:false,color:'#f4f1de',stroke:0,shadow:false,bg:true,bgColor:'#000000',bgOpacity:.72}},
   {name:'Arcade',style:{font:'Bungee',bold:false,upper:true,color:'#ff9f1c',stroke:6,strokeColor:'#2b0a3d',shadow:true}},
-  {name:'Comic Blue',style:{font:'Bangers',bold:false,upper:true,color:'#5ad1ff',stroke:8,strokeColor:'#0b2a5b',shadow:true}}
+  {name:'Comic Blue',style:{font:'Bangers',bold:false,upper:true,color:'#5ad1ff',stroke:8,strokeColor:'#0b2a5b',shadow:true}},
+  {name:'Cartoon',style:{font:'Luckiest Guy',bold:false,upper:true,color:'#ffe500',stroke:11,strokeColor:'#14308a',shadow:true}},
+  {name:'Western',style:{font:'Rye',bold:false,upper:true,color:'#f6dfae',stroke:4,strokeColor:'#4a2511',shadow:true}},
+  {name:'Terminal',style:{font:'VT323',bold:false,upper:false,color:'#ffb000',stroke:0,shadow:false,glow:true,glowColor:'#ff8a00',glowAmt:14,bg:true,bgColor:'#050505',bgOpacity:.9}},
+  {name:'Stencil',style:{font:'Black Ops One',bold:false,upper:true,color:'#d6e2a3',stroke:3,strokeColor:'#1d2a0c',shadow:false}},
+  {name:'Vapor',style:{font:'Monoton',bold:false,upper:true,color:'#ff71ce',stroke:0,shadow:false,glow:true,glowColor:'#01cdfe',glowAmt:55}},
+  {name:'Love Letter',style:{font:'Great Vibes',bold:false,upper:false,color:'#ffd6e2',stroke:0,shadow:false,glow:true,glowColor:'#ff4d88',glowAmt:28}},
+  {name:'Slime',style:{font:'Nosifer',bold:false,upper:false,color:'#b6ff00',stroke:2,strokeColor:'#10330a',shadow:false,glow:true,glowColor:'#39ff14',glowAmt:30}},
+  {name:'Newspaper',style:{font:'Abril Fatface',bold:false,upper:false,color:'#161616',stroke:0,shadow:false,bg:true,bgColor:'#f1e8d0',bgOpacity:.96}},
+  {name:'Subtitle',style:{font:'Roboto',bold:true,upper:false,color:'#ffffff',stroke:0,shadow:false,bg:true,bgColor:'#000000',bgOpacity:.62}},
+  {name:'Chalkboard',style:{font:'Gochi Hand',bold:false,upper:false,color:'#f6f6ee',stroke:0,shadow:false,glow:true,glowColor:'#ffffff',glowAmt:9,bg:true,bgColor:'#233f2f',bgOpacity:.94}}
 ];
 const STYLE_BASE={stroke:0,strokeColor:'#000000',shadow:false,bg:false,bgColor:'#000000',bgOpacity:.6,upper:false,bold:false,italic:false,glow:false,glowAmt:40};
 
@@ -2976,7 +2989,7 @@ tlInner.addEventListener('pointerdown',e=>{
     const go=x0=>{ const it=ob._it, i=+ob.dataset.i; if(i!==state.cur) activate(i);
       selectText(it); if(groupOf(it)!==state.tab) setTab(groupOf(it));
       const tr=state.trim; if(state.t<it.start||state.t>it.end){ pause(); seekTo(clamp(Math.max(it.start,tr.start),tr.start,tr.end-0.02)); }
-      tdrag={type:'ov',it,mode,x0,o:{start:it.start,end:it.end}}; };
+      const gp0=timeAtX(x0); tdrag={type:'ov',it,mode,x0,i:state.cur,grab:gp0.i===state.cur?gp0.t-it.start:0,o:{start:it.start,end:it.end}}; };
     if(e.pointerType==='touch'){ tdrag={type:'ovp',go,x0:e.clientX}; return; }
     go(e.clientX); return;
   }
@@ -2995,7 +3008,20 @@ tlInner.addEventListener('pointermove',e=>{
   }
   else if(tdrag.type==='ov'){
     const it=tdrag.it, dt=(e.clientX-tdrag.x0)/tlL.pps, D=state.src.duration, o=tdrag.o;
-    if(tdrag.mode==='move'){ const len=o.end-o.start, s=clamp(o.start+dt,0,Math.max(0,D-len)); it.start=s; it.end=s+len; }
+    if(tdrag.mode==='move'){
+      const len=o.end-o.start, p=timeAtX(e.clientX);
+      if(p.i!==tdrag.i){ // dragged over another clip: the layer moves there
+        const from=state.clips[tdrag.i], to=state.clips[p.i];
+        if(from&&to&&from.texts!==to.texts){
+          from.texts.splice(from.texts.indexOf(it),1); to.texts.push(it);
+          if(it.track&&from.src!==to.src){ it.track=null; toast('Motion pin removed: the layer moved to a different clip'); }
+        }
+        tdrag.i=p.i; activate(p.i); selectText(it); if(groupOf(it)!==state.tab) setTab(groupOf(it));
+      }
+      const tr=state.trim, Dd=state.src.duration; let s=p.t-tdrag.grab;
+      const hit=[tr.start,tr.end-len,state.t].find(v=>Math.abs(v-s)*tlL.pps<7); if(hit!=null&&p.gb<=0) s=hit;
+      s=clamp(s,0,Math.max(0,Dd-len)); it.start=s; it.end=s+len;
+    }
     else if(tdrag.mode==='l') it.start=clamp(o.start+dt,0,it.end-0.05);
     else it.end=clamp(o.end+dt,it.start+0.05,D);
     syncEditor();
@@ -3462,7 +3488,7 @@ function setTab(t){
   $$('.tab').forEach(b=>b.classList.toggle('on',b.dataset.tab===t));
   ['crop','color','text','shapes','out'].forEach(n=>$('#pane-'+n).hidden=n!==t); if(t==='color'&&typeof syncGradeUI==='function') syncGradeUI();
   view.style.cursor='default';
-  if(t==='out'&&typeof checkStale==='function') checkStale();
+  if(t==='out'){ state.outSeen=true; if(typeof checkStale==='function') checkStale(); }
 }
 $$('.tab').forEach(b=>b.onclick=()=>setTab(b.dataset.tab));
 
@@ -4719,7 +4745,12 @@ $('#ecoBtn').onclick=()=>{ state.eco=!state.eco; try{ localStorage.setItem('gifs
   toast(state.eco?'Eco mode on: exports use one CPU core (slower, but easy on games and other apps)':'Eco mode off: exports use several CPU cores (fastest)'); };
 syncEco();
 $('#newBtn').onclick=()=>{ if(state.src&&!confirm('Start over? Your current crop, text and settings will be cleared.')) return; location.reload(); };
-$('#exportBtn').onclick=exportGif; $('#exportBtn2').onclick=exportGif;
+state.outSeen=false;
+$('#exportBtn').onclick=()=>{
+  if(state.outSeen){ exportGif(); return; }
+  setTab('out'); toast('Check the output settings, then press Export (it will export straight away next time)');
+  const b=$('#exportBtn2'); b.scrollIntoView({block:'nearest',behavior:'smooth'}); b.classList.remove('nudge'); void b.offsetWidth; b.classList.add('nudge'); setTimeout(()=>b.classList.remove('nudge'),2200);
+}; $('#exportBtn2').onclick=exportGif;
 $('#m-cancel').onclick=()=>{ cancelled=true; if(webpPool){ webpPool.close(); webpPool=null; $('#modal').hidden=true; } if(hqWorkers.length){ hqWorkers.forEach(x=>x.terminate()); hqWorkers=[]; $('#modal').hidden=true; } };
 $('#m-close').onclick=()=>{ $('#modal').hidden=true; };
 $('#m-edit').onclick=async()=>{
@@ -4729,7 +4760,7 @@ $('#m-edit').onclick=async()=>{
 
 /* ---------- file open, drag & drop, keyboard ---------- */
 const fileIn=$('#file');
-$('#openBtn').onclick=$('#openBtn2').onclick=()=>fileIn.click();
+$('#openBtn2').onclick=()=>fileIn.click();
 fileIn.onchange=()=>{ const f=[...fileIn.files]; fileIn.value=''; importFiles(f); };
 $('#binImport').onclick=()=>fileIn.click();
 window.addEventListener('dragover',e=>{ e.preventDefault(); $('#drop').classList.add('over'); });
