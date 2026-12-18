@@ -288,8 +288,8 @@ input[type=range].lv::-moz-range-thumb{box-sizing:border-box;width:20px;height:2
   .tabs::-webkit-scrollbar{display:none}
   .tab{flex:0 0 auto;padding:10px 14px;font-size:13px}
   .pane{overflow:visible;padding:14px 14px 40px}
-  .tlinner{touch-action:pan-x}
-  .hdl,.grip,.obar,.oh,.phead .hit,.ruler,.mute{touch-action:none}
+  .tlinner,.tlinner *{touch-action:pan-y}
+  input[type=range]{touch-action:pan-y}
   .phead .hit{left:-16px;width:32px}
   .hdl{width:22px!important}
   .modal .box{padding:16px;border-radius:16px}
@@ -2824,18 +2824,27 @@ tlInner.addEventListener('pointerdown',e=>{
   tlInner.setPointerCapture(e.pointerId);
   const ob=e.target.closest('.obar'), hd=e.target.closest('.hdl'), gp=e.target.closest('.grip'), bk=e.target.closest('.blk');
   if(ob){
-    const it=ob._it, i=+ob.dataset.i; if(i!==state.cur) activate(i);
-    selectText(it); if(groupOf(it)!==state.tab) setTab(groupOf(it));
-    const tr=state.trim; if(state.t<it.start||state.t>it.end){ pause(); seekTo(clamp(Math.max(it.start,tr.start),tr.start,tr.end-0.02)); }
-    const h=e.target.closest('.oh'); tdrag={type:'ov',it,mode:h?h.dataset.m:'move',x0:e.clientX,o:{start:it.start,end:it.end}}; return;
+    const h=e.target.closest('.oh'), mode=h?h.dataset.m:'move';
+    const go=x0=>{ const it=ob._it, i=+ob.dataset.i; if(i!==state.cur) activate(i);
+      selectText(it); if(groupOf(it)!==state.tab) setTab(groupOf(it));
+      const tr=state.trim; if(state.t<it.start||state.t>it.end){ pause(); seekTo(clamp(Math.max(it.start,tr.start),tr.start,tr.end-0.02)); }
+      tdrag={type:'ov',it,mode,x0,o:{start:it.start,end:it.end}}; };
+    if(e.pointerType==='touch'){ tdrag={type:'ovp',go,x0:e.clientX}; return; }
+    go(e.clientX); return;
   }
   if(hd&&bk){ const i=+bk.dataset.i; if(i!==state.cur) activate(i); tdrag={type:'trim',side:hd.dataset.h,i,x0:e.clientX,o:{start:state.trim.start,end:state.trim.end}}; return; }
   if(gp&&bk&&state.clips.length>1){ const i=+bk.dataset.i; if(i!==state.cur) activate(i); tdrag={type:'blk',i,x0:e.clientX,el:bk,moved:false,ti:i}; return; }
+  if(e.pointerType==='touch'){ tdrag={type:'scrub',pend:true,x0:e.clientX}; return; }
   tdrag={type:'scrub'}; seekGlobalAt(e.clientX);
 });
 tlInner.addEventListener('pointermove',e=>{
   if(!tdrag) return;
-  if(tdrag.type==='scrub') seekGlobalAt(e.clientX);
+  if(tdrag.type==='ovp'){ if(Math.abs(e.clientX-tdrag.x0)>7){ const g=tdrag.go, x0=tdrag.x0; tdrag=null; g(x0); } return; }
+  if(tdrag.type==='scrub'){
+    if(tdrag.pend){ if(Math.abs(e.clientX-tdrag.x0)<7) return; tdrag.pend=false; }
+    seekGlobalAt(e.clientX);
+    if(e.pointerType==='touch'){ const sc=$('#tlScroll'), r=sc.getBoundingClientRect(); if(e.clientX>r.right-40) sc.scrollLeft+=14; else if(e.clientX<r.left+40) sc.scrollLeft-=14; }
+  }
   else if(tdrag.type==='ov'){
     const it=tdrag.it, dt=(e.clientX-tdrag.x0)/tlL.pps, D=state.src.duration, o=tdrag.o;
     if(tdrag.mode==='move'){ const len=o.end-o.start, s=clamp(o.start+dt,0,Math.max(0,D-len)); it.start=s; it.end=s+len; }
@@ -2858,7 +2867,8 @@ tlInner.addEventListener('pointermove',e=>{
     }
   }
 });
-const endTl=()=>{ const d=tdrag; tdrag=null; if(!d) return;
+const endTl=ev=>{ const d=tdrag; tdrag=null; if(!d) return;
+  if(ev&&ev.type==='pointerup'){ if(d.type==='scrub'&&d.pend) seekGlobalAt(d.x0); else if(d.type==='ovp') d.go(d.x0); }
   if(d.type==='blk'){ const m=$('#insMark'); if(m) m.remove(); if(d.moved&&d.ti!==d.i) moveClip(d.i,d.ti); else renderClipBar(); }
   else if(d.type==='trim'||d.type==='ov'){ updateSummary(); } };
 tlInner.addEventListener('pointerup',endTl); tlInner.addEventListener('pointercancel',endTl);
@@ -3856,6 +3866,12 @@ async function prepareRender(opts){
   return {w,h,times:seq.map(e=>e.t),N:seq.length,render};
 }
 
+/* ---------- touch: a vertical swipe that starts on a slider scrolls the page and leaves the slider alone ---------- */
+{ let rg=null;
+  document.addEventListener('pointerdown',e=>{ if(e.pointerType==='touch'&&e.target.matches&&e.target.matches('input[type=range]')) rg={el:e.target,v:e.target.value}; else rg=null; },true);
+  const undo=()=>{ if(rg&&rg.el.value!==rg.v){ rg.el.value=rg.v; rg.el.dispatchEvent(new Event('input',{bubbles:true})); rg.el.dispatchEvent(new Event('change',{bubbles:true})); } rg=null; };
+  document.addEventListener('pointercancel',e=>{ if(e.pointerType==='touch') undo(); },true);
+  document.addEventListener('pointerup',()=>{ rg=null; },true); }
 /* ---------- colour themes ---------- */
 const TH={a2:'#22d3ee',a2rgb:'34,211,238'};
 const THEMES=[['aurora','Aurora','#7c5cff','#22d3ee'],['ember','Ember','#f26a3a','#ffb23f'],['sunset','Sunset','#f2507f','#ff9f45'],['mocha','Mocha','#c9803f','#e8b564'],['forest','Forest','#2fa56a','#a5d63a']];
