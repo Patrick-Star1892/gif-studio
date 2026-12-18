@@ -48,6 +48,8 @@ header{height:58px;flex:none;display:flex;align-items:center;gap:14px;padding:0 
 .btn.ghost{background:transparent}
 .trimbtn{padding:6px 11px;font-size:12.5px;border-radius:9px;gap:6px;margin-left:6px;border-color:#ffd24d66;color:#ffd24d}
 .trimbtn:hover{background:#ffd24d1f}
+.undoBtn,.redoBtn{padding:8px 10px}.undoBtn:disabled,.redoBtn:disabled{opacity:.35;cursor:default}
+.tlbar .undoBtn,.tlbar .redoBtn{display:none}
 #trimDock{display:none}
 .btn.sm{padding:5px 10px;font-size:12px;border-radius:8px}
 .btn.danger:hover{border-color:var(--danger);color:var(--danger)}
@@ -307,6 +309,8 @@ input[type=range].lv::-moz-range-thumb{box-sizing:border-box;width:20px;height:2
 }
 /* ---- phones & small touch screens (desktop layout is untouched) ---- */
 @media (max-width:700px), (max-width:980px) and (pointer:coarse){
+  header .undoBtn,header .redoBtn{display:none}
+  .tlbar .undoBtn,.tlbar .redoBtn{display:inline-flex}
   #trimDock{display:flex;gap:8px;flex:1 1 100%;margin-top:2px}
   #trimDock .trimbtn{flex:1;justify-content:center;margin:0;padding:9px 8px;font-size:13px}
   .tlbar input[type=range]{flex:1;min-width:80px}
@@ -360,6 +364,7 @@ input[type=range].lv::-moz-range-thumb{box-sizing:border-box;width:20px;height:2
   <div class="brand"><div class="logo"></div><span>GIF Studio</span></div>
   <div class="fname" id="fname"></div>
   <div class="spacer"></div>
+  <button class="btn undoBtn" title="Undo (Ctrl+Z)" disabled><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14L4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg></button><button class="btn redoBtn" title="Redo (Ctrl+Shift+Z or Ctrl+Y)" disabled><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M15 14l5-5-5-5"/><path d="M20 9H10a6 6 0 0 0 0 12h3"/></svg></button>
   <div class="themewrap"><button class="btn themebtn" id="themeBtn" title="Change the colour theme"><span class="sw" id="themeSw"></span>Theme</button><div class="thememenu" id="themeMenu" hidden></div></div>
   <button class="btn eco" id="ecoBtn" title="Eco mode: exports use just one CPU core, so games and other apps keep running smoothly. Exports take longer."><span class="dot"></span>Eco mode</button>
   <button class="btn" id="newBtn" title="Start over with an empty editor">New GIF</button>
@@ -411,6 +416,7 @@ input[type=range].lv::-moz-range-thumb{box-sizing:border-box;width:20px;height:2
         <div class="mini" style="min-width:90px">Clip <b id="clipLen" style="color:#ffd24d;font-weight:700">0.00s</b></div>
       </div>
       <div class="tlbar" id="clipbar">
+        <button class="btn sm undoBtn" title="Undo (Ctrl+Z)" disabled><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14L4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg></button><button class="btn sm redoBtn" title="Redo (Ctrl+Shift+Z or Ctrl+Y)" disabled><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M15 14l5-5-5-5"/><path d="M20 9H10a6 6 0 0 0 0 12h3"/></svg></button>
         <button class="btn sm" id="tlSplit" title="Cut the clip in two at the white line (S)"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M20 4L8.1 15.9M14.5 14.5L20 20M8.1 8.1L12 12"/></svg>Split</button>
         <button class="btn sm" id="tlDup" title="Copy the selected clip right after itself">Duplicate</button>
         <button class="btn sm danger" id="tlDel" title="Remove the selected clip">Delete</button>
@@ -425,7 +431,7 @@ input[type=range].lv::-moz-range-thumb{box-sizing:border-box;width:20px;height:2
       </div>
       <div class="tlmain"><div class="tlabels" id="tlLabels"></div><div class="tlscroll" id="tlScroll"><div class="tlinner" id="tlInner"><div class="ruler" id="tlRuler"></div><div class="track" id="tlTrack"></div><div class="otrack" id="tlOver"></div><div class="atrack" id="tlAudio"></div><div class="phead" id="tlHead"><i class="hit"></i></div></div></div><div class="lblgrip" id="lblGrip" title="Drag to resize the track names (double-click to reset)"></div></div>
       <div class="hints">
-        <span>Drag on the timeline or the <b style="color:#fff">white line</b> to seek · <b style="color:#ffd24d">yellow edges</b> trim · drag a clip's <b>top strip</b> to move it anywhere (empty space stays black) · drag text/shape bars to retime them</span>
+        <span>Drag on the timeline or the <b style="color:#fff">white line</b> to seek · <b style="color:#ffd24d">yellow edges</b> trim · drag a clip to move it anywhere (empty space stays black) · drag text/shape bars to retime them</span>
         <span><kbd>S</kbd> split</span><span><kbd>J</kbd><kbd>K</kbd><kbd>L</kbd> reverse / pause / faster</span><span><kbd>Space</kbd> play</span><span><kbd>I</kbd>/<kbd>O</kbd> trim before/after the white line</span><span><kbd>←</kbd><kbd>→</kbd> step frame</span>
       </div>
     </div>
@@ -2759,8 +2765,7 @@ function activate(i,skipSave,keep,noSeek){
   $('#fname').textContent=state.clips.length>1?state.clips.length+' clips':c.name;
   $$('[data-k=size]').forEach(e=>{ if(e.type==='range') e.max=Math.max(120,c.src.height); });
   layout();
-  if(i>0) matchOutputShape();
-  $$('#ratioChips .chip').forEach(ch=>ch.classList.toggle('on',i===0&&!state.ratio&&ch.dataset.r==='free'));
+  $$('#ratioChips .chip').forEach(ch=>ch.classList.toggle('on',!state.ratio&&ch.dataset.r==='free'));
   onCropChanged(); renderTextList(); syncEditor(); updateTimeline(); setTab(state.tab); renderClipBar();
   if(!c.thumbs) buildThumbs();
 }
@@ -2893,6 +2898,14 @@ function snapSec(S,D,ex){
   return best&&S+best.d>=0?{S:S+best.d,line:best.line}:{S,line:null};
 }
 function showSnap(sec){ let m=$('#snapLine'); if(sec==null){ if(m) m.remove(); return; } if(!m){ m=document.createElement('div'); m.id='snapLine'; m.className='snapline'; $('#tlInner').appendChild(m); } m.style.left=xOfSec(sec)+'px'; }
+// trim without moving anything else: the removed part becomes empty space (a lone clip just shortens)
+function trimTo(ns,ne,o){
+  const tr=state.trim, c=state.clips[state.cur], nx=state.clips[state.cur+1], multi=state.clips.length>1;
+  o=o||{start:tr.start,end:tr.end,gap:c.gap||0,ng:nx?nx.gap||0:0};
+  if(multi){ ns=Math.max(ns,o.start-o.gap); if(nx) ne=Math.min(ne,o.end+o.ng); }
+  tr.start=ns; tr.end=ne;
+  if(multi){ c.gap=Math.max(0,o.gap+(ns-o.start)); if(nx) nx.gap=Math.max(0,o.ng-(ne-o.end)); }
+}
 function applyTlSize(extra){ extra=clamp(Math.round(extra),0,360); TLH=56+extra; TLAH=34+Math.round(extra*.4); const d=$('#dock'); d.style.setProperty('--vh',TLH+'px'); d.style.setProperty('--ah',TLAH+'px'); d._extra=extra; if(state.src&&tlL.left.length) renderClipBar(); }
 try{ const sv=+localStorage.getItem('gs_tlx'); if(sv>0) applyTlSize(sv); }catch(e){}
 { const gp=$('#dockGrip'); let gd=null;
@@ -2950,8 +2963,8 @@ tlInner.addEventListener('pointerdown',e=>{
     if(e.pointerType==='touch'){ tdrag={type:'ovp',go,x0:e.clientX}; return; }
     go(e.clientX); return;
   }
-  if(hd&&bk){ const i=+bk.dataset.i; if(i!==state.cur) activate(i); tdrag={type:'trim',side:hd.dataset.h,i,x0:e.clientX,o:{start:state.trim.start,end:state.trim.end}}; return; }
-  if(gp&&bk){ const i=+bk.dataset.i; if(i!==state.cur) activate(i); const st=startsOf(); tdrag={type:'blk',i,x0:e.clientX,el:bk,moved:false,s0:st[i].s,D:st[i].e-st[i].s,S:st[i].s}; return; }
+  if(hd&&bk){ const i=+bk.dataset.i; if(i!==state.cur) activate(i); { const c=state.clips[i], nx=state.clips[i+1]; tdrag={type:'trim',side:hd.dataset.h,i,x0:e.clientX,o:{start:state.trim.start,end:state.trim.end,gap:c.gap||0,ng:nx?nx.gap||0:0}}; } return; }
+  if(bk&&!hd&&(gp||e.pointerType!=='touch')){ const i=+bk.dataset.i; if(i!==state.cur) activate(i); const st=startsOf(); tdrag={type:'blk',i,x0:e.clientX,el:bk,moved:false,body:!gp,s0:st[i].s,D:st[i].e-st[i].s,S:st[i].s}; return; }
   if(e.pointerType==='touch'){ tdrag={type:'scrub',pend:true,x0:e.clientX}; return; }
   tdrag={type:'scrub'}; seekGlobalAt(e.clientX);
 });
@@ -2971,7 +2984,7 @@ tlInner.addEventListener('pointermove',e=>{
     syncEditor();
   }else if(tdrag.type==='trim'){
     const dt=(e.clientX-tdrag.x0)/tlL.pps, tr=state.trim, s=state.src; pause();
-    if(tdrag.side==='l'){ tr.start=clamp(tdrag.o.start+dt,0,tr.end-MINLEN); seekTo(tr.start); } else { tr.end=clamp(tdrag.o.end+dt,tr.start+MINLEN,s.duration); seekTo(Math.max(tr.start,tr.end-0.02)); }
+    const o=tdrag.o; if(tdrag.side==='l'){ trimTo(clamp(o.start+dt,0,o.end-MINLEN),o.end,o); seekTo(tr.start); } else { trimTo(o.start,clamp(o.end+dt,o.start+MINLEN,s.duration),o); seekTo(Math.max(tr.start,tr.end-0.02)); }
     updateSummary();
   }else if(tdrag.type==='blk'){
     const dx=e.clientX-tdrag.x0; if(!tdrag.moved&&Math.abs(dx)>6){ tdrag.moved=true; tdrag.el.classList.add('drag'); }
@@ -2984,7 +2997,7 @@ tlInner.addEventListener('pointermove',e=>{
 });
 const endTl=ev=>{ const d=tdrag; tdrag=null; if(!d) return;
   if(ev&&ev.type==='pointerup'){ if(d.type==='scrub'&&d.pend) seekGlobalAt(d.x0); else if(d.type==='ovp') d.go(d.x0); }
-  if(d.type==='blk'){ showSnap(null); if(d.moved) moveClipTo(d.i,d.S); else renderClipBar(); }
+  if(d.type==='blk'){ showSnap(null); if(d.moved) moveClipTo(d.i,d.S); else{ renderClipBar(); if(d.body&&ev&&ev.type==='pointerup') seekGlobalAt(d.x0); } }
   else if(d.type==='trim'||d.type==='ov'){ updateSummary(); } };
 tlInner.addEventListener('pointerup',endTl); tlInner.addEventListener('pointercancel',endTl);
 $('#tlScroll').addEventListener('wheel',e=>{ if(e.ctrlKey){ e.preventDefault(); const z=$('#tlZoom'); z.value=clamp(+z.value+(e.deltaY<0?8:-8),0,100); z.dispatchEvent(new Event('input')); } else if(Math.abs(e.deltaY)>Math.abs(e.deltaX)){ $('#tlScroll').scrollLeft+=e.deltaY; e.preventDefault(); } },{passive:false});
@@ -3076,7 +3089,7 @@ function setSource(s,fileName){
   $$('[data-k=size]').forEach(e=>{ if(e.type==='range') e.max=Math.max(120,s.height); });
   $$('#ratioChips .chip').forEach(c=>c.classList.toggle('on',c.dataset.r==='free'));
   layout(); onCropChanged(); renderTextList(); syncEditor(); updateTimeline(); setTab(state.tab); renderLevelResults(); renderClipBar();
-  state.ready=false; buildThumbs().then(()=>{ state.ready=true; });
+  state.ready=false; buildThumbs().then(()=>{ state.ready=true; }); histReset();
 }
 
 /* ---------- layout & drawing ---------- */
@@ -3288,6 +3301,7 @@ function draw(){
   if(state.tab==='crop'||cropped){
     ctx.strokeStyle='rgba(255,255,255,.92)'; ctx.lineWidth=1.5*px; ctx.strokeRect(c.x,c.y,c.w,c.h);
   }
+  if(state.cur>0&&!inGap){ const fc=fitCrop(c,outRatio()); if(fc!==c){ ctx.save(); ctx.setLineDash([6*px,4*px]); ctx.strokeStyle='rgba(255,210,77,.95)'; ctx.lineWidth=1.5*px; ctx.strokeRect(fc.x,fc.y,fc.w,fc.h); ctx.restore(); } }
   if(state.tab==='crop'){
     ctx.strokeStyle='rgba(255,255,255,.3)'; ctx.lineWidth=1*px; ctx.beginPath();
     for(let i=1;i<3;i++){ ctx.moveTo(c.x+c.w*i/3,c.y); ctx.lineTo(c.x+c.w*i/3,c.y+c.h); ctx.moveTo(c.x,c.y+c.h*i/3); ctx.lineTo(c.x+c.w,c.y+c.h*i/3); }
@@ -3401,10 +3415,10 @@ function updateTimeline(){
   $('#clipLen').textContent=(state.trim.end-state.trim.start).toFixed(2)+'s';
   setVal($('#tStart'),state.trim.start.toFixed(2)); setVal($('#tEnd'),state.trim.end.toFixed(2));
 }
-$('#setS').onclick=()=>{ const tr=state.trim; tr.start=clamp(state.t,0,tr.end-MINLEN); updateSummary(); };
-$('#setE').onclick=()=>{ const tr=state.trim; tr.end=clamp(state.t,tr.start+MINLEN,state.src.duration); updateSummary(); };
-$('#tStart').addEventListener('change',e=>{ const tr=state.trim; tr.start=clamp(+e.target.value||0,0,tr.end-MINLEN); seekTo(tr.start); updateSummary(); });
-$('#tEnd').addEventListener('change',e=>{ const tr=state.trim; tr.end=clamp(+e.target.value||0,tr.start+MINLEN,state.src.duration); updateSummary(); });
+$('#setS').onclick=()=>{ const tr=state.trim; trimTo(clamp(state.t,0,tr.end-MINLEN),tr.end); updateSummary(); };
+$('#setE').onclick=()=>{ const tr=state.trim; trimTo(tr.start,clamp(state.t,tr.start+MINLEN,state.src.duration)); updateSummary(); };
+$('#tStart').addEventListener('change',e=>{ const tr=state.trim; trimTo(clamp(+e.target.value||0,0,tr.end-MINLEN),tr.end); seekTo(tr.start); updateSummary(); });
+$('#tEnd').addEventListener('change',e=>{ const tr=state.trim; trimTo(tr.start,clamp(+e.target.value||0,tr.start+MINLEN,state.src.duration)); updateSummary(); });
 let thumbTok=0;
 async function buildThumbs(){
   const s=state.src, clip=state.clips[state.cur], urls=[], tok=++thumbTok;
@@ -3455,13 +3469,12 @@ $('#ratioChips').addEventListener('click',e=>{
   if(state.cur>0){ toast('Later clips follow the first clip’s shape so the GIF has one size. Change the shape on clip 1.'); return; }
   const v=b.dataset.r; applyRatio(v==='free'?null:v==='orig'?state.src.width/state.src.height:+v);
 });
-$('#cropReset').onclick=()=>{ const s=state.src; state.crop={x:0,y:0,w:s.width,h:s.height}; state.ratio=null; if(state.cur>0) matchOutputShape(); $$('#ratioChips .chip').forEach(c=>c.classList.toggle('on',c.dataset.r==='free')); onCropChanged(); };
+$('#cropReset').onclick=()=>{ const s=state.src; state.crop={x:0,y:0,w:s.width,h:s.height}; state.ratio=null; $$('#ratioChips .chip').forEach(c=>c.classList.toggle('on',c.dataset.r==='free')); onCropChanged(); };
 ['x','y','w','h'].forEach(k=>$('#c-'+k).addEventListener('change',e=>{
   const s=state.src, c=state.crop; let v=Math.round(+e.target.value||0);
   if(k==='w') c.w=clamp(v,8,s.width-c.x); else if(k==='h') c.h=clamp(v,8,s.height-c.y);
   else if(k==='x') c.x=clamp(v,0,s.width-c.w); else c.y=clamp(v,0,s.height-c.h);
-  state.ratio=null; $$('#ratioChips .chip').forEach(ch=>ch.classList.toggle('on',state.cur===0&&ch.dataset.r==='free'));
-  if(state.cur>0) matchOutputShape();
+  state.ratio=null; $$('#ratioChips .chip').forEach(ch=>ch.classList.toggle('on',ch.dataset.r==='free'));
   onCropChanged();
 }));
 
@@ -4724,7 +4737,39 @@ window.addEventListener('keydown',e=>{
 });
 
 /* test hook (harmless) */
-window.__gifstudio={seekTo,splitAtPlayhead,moveClip,delClip,dupClip,play,pause,state,loadFile,exportGif,addText,frameTimes:()=>frameSeq().map(e=>e.t),frameSeq,activate,addFiles,setTab,applyRatio,onCropChanged,testLevels,TOL,DITHER_AMP};
+/* ---------- undo / redo ---------- */
+// Every few hundred milliseconds of quiet, the project (clips, trims, crops, text, looks, gaps) is compared with the last saved step.
+const hist={st:[],i:-1,sig:'',pend:null,down:false,busy:false};
+const _plain=v=>v&&typeof v==='object'&&(Array.isArray(v)||Object.getPrototypeOf(v)===Object.prototype);
+function _dc(v,m){ if(!_plain(v)) return v; if(m.has(v)) return m.get(v); const o=Array.isArray(v)?[]:{}; m.set(v,o); for(const k in v) o[k]=_dc(v[k],m); return o; }
+const _srcIds=new WeakMap(); let _sid=0; const srcId=s=>{ if(!_srcIds.has(s)) _srcIds.set(s,++_sid); return _srcIds.get(s); };
+const _rep=(k,v)=>{ if(k==='ox'||k==='oy'||k[0]==='_') return undefined; if(typeof v==='function') return undefined; if(v&&typeof v==='object'&&!_plain(v)) return undefined; return v; };
+function histSig(){ saveActive(); return JSON.stringify(state.clips.map(c=>[c.name,srcId(c.src),c.trim,c.crop,c.ratio,c.texts,c.mute,c.grade,c.gap||0]),_rep); }
+function histSnap(){ saveActive(); const m=new Map(); return {cur:state.cur,clips:state.clips.map(c=>({name:c.name,src:c.src,trim:_dc(c.trim,m),crop:_dc(c.crop,m),ratio:c.ratio,texts:_dc(c.texts,m),t:c.t,thumbs:c.thumbs,mute:c.mute,grade:_dc(c.grade,m),gap:c.gap||0}))}; }
+function histUi(){ $$('.undoBtn').forEach(b=>b.disabled=hist.i<=0); $$('.redoBtn').forEach(b=>b.disabled=hist.i>=hist.st.length-1); }
+function histReset(){ hist.st=[histSnap()]; hist.i=0; hist.sig=histSig(); hist.pend=null; histUi(); }
+function histCommit(){ if(hist.busy||!state.src||!state.clips.length) return; const s=histSig(); if(s===hist.sig) return; hist.sig=s; hist.st.length=hist.i+1; hist.st.push(histSnap()); if(hist.st.length>150) hist.st.shift(); hist.i=hist.st.length-1; hist.pend=null; histUi(); }
+function histGo(d){
+  if(tdrag||hist.down||!state.src) return; histCommit();
+  const ni=hist.i+d; if(ni<0||ni>=hist.st.length) return; hist.i=ni; const sn=hist.st[ni]; hist.busy=true;
+  try{
+    pause(); const m=new Map();
+    state.clips=sn.clips.map(c=>({name:c.name,src:c.src,trim:_dc(c.trim,m),crop:_dc(c.crop,m),ratio:c.ratio,texts:_dc(c.texts,m),sel:null,t:c.t,thumbs:c.thumbs,mute:c.mute,grade:_dc(c.grade,m),gap:c.gap}));
+    state.sel=null; activate(clamp(sn.cur,0,state.clips.length-1),true); updateSummary(); hist.sig=histSig();
+  }finally{ hist.busy=false; }
+  histUi(); toast(d<0?'Undone':'Redone');
+}
+document.addEventListener('pointerdown',()=>{ hist.down=true; },true);
+document.addEventListener('pointerup',()=>{ hist.down=false; },true); document.addEventListener('pointercancel',()=>{ hist.down=false; },true);
+setInterval(()=>{ if(hist.down||tdrag||hist.busy||!state.src||!state.clips.length) return; const s=histSig(); if(s===hist.sig){ hist.pend=null; return; } if(s===hist.pend) histCommit(); else hist.pend=s; },250);
+$$('.undoBtn').forEach(b=>b.onclick=()=>histGo(-1)); $$('.redoBtn').forEach(b=>b.onclick=()=>histGo(1));
+window.addEventListener('keydown',e=>{
+  if(!(e.ctrlKey||e.metaKey)||e.altKey) return; const k=e.key.toLowerCase(); if(k!=='z'&&k!=='y') return;
+  const tg=e.target; if(tg&&(tg.tagName==='TEXTAREA'||(tg.tagName==='INPUT'&&/^(text|number|search|)$/.test(tg.type)))) return;
+  e.preventDefault(); if(k==='y'||e.shiftKey) histGo(1); else histGo(-1);
+},true);
+histUi();
+window.__gifstudio={undo:()=>histGo(-1),redo:()=>histGo(1),hist,histCommit,seekTo,splitAtPlayhead,moveClip,delClip,dupClip,play,pause,state,loadFile,exportGif,addText,frameTimes:()=>frameSeq().map(e=>e.t),frameSeq,activate,addFiles,setTab,applyRatio,onCropChanged,testLevels,TOL,DITHER_AMP};
 })();
 
 (function(){
