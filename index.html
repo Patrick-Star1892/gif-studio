@@ -135,6 +135,7 @@ body.bin-collapsed .binrail{display:block;writing-mode:vertical-rl;transform:rot
 .bingrip::after{content:"";position:absolute;left:4px;top:50%;width:3px;height:44px;margin-top:-22px;border-radius:3px;background:#3a4258;transition:.15s}
 .bingrip:hover::after,.bingrip.drag::after{background:var(--accent)}
 .gapsp{flex:none;height:var(--vh,56px);border-radius:8px;background:repeating-linear-gradient(135deg,#07080c 0 7px,#0e1017 7px 14px);border:1px dashed #2c3247;color:#5a6280;font-size:10.5px;display:flex;align-items:center;justify-content:center;overflow:hidden;white-space:nowrap;margin-right:2px}
+.ghostb{background:repeating-linear-gradient(135deg,rgba(var(--accent-rgb),.18) 0 7px,rgba(var(--accent-rgb),.07) 7px 14px);border:1px dashed rgba(var(--accent-rgb),.65);color:var(--text);opacity:.95}
 .snapline{position:absolute;top:0;bottom:0;width:2px;margin-left:-1px;background:var(--accent2);z-index:12;pointer-events:none;border-radius:1px;box-shadow:0 0 8px rgba(var(--accent2-rgb),.8)}
 body.resizing{user-select:none;cursor:ew-resize}
 .tlabels{flex:none;width:var(--lw,68px);background:var(--tl);border:1px solid var(--line);border-right:0;border-radius:12px 0 0 12px;overflow:hidden}
@@ -365,7 +366,7 @@ input[type=range].lv::-moz-range-thumb{box-sizing:border-box;width:20px;height:2
 <body>
 
 <header>
-  <div class="brand"><div class="logo"></div><span>GIF Studio</span><small class="ver" title="If this number is old after an update, refresh the page with Ctrl+Shift+R">build 15</small></div>
+  <div class="brand"><div class="logo"></div><span>GIF Studio</span><small class="ver" title="If this number is old after an update, refresh the page with Ctrl+Shift+R">build 16</small></div>
   <div class="fname" id="fname"></div>
   <div class="spacer"></div>
   <button class="btn undoBtn" title="Undo (Ctrl+Z)" disabled><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14L4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg></button><button class="btn redoBtn" title="Redo (Ctrl+Shift+Z or Ctrl+Y)" disabled><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M15 14l5-5-5-5"/><path d="M20 9H10a6 6 0 0 0 0 12h3"/></svg></button>
@@ -2784,7 +2785,7 @@ function renderClipBar(){
   const n=state.clips.length, durs=state.clips.map((c,i)=>{ const t=trimOf(i); return Math.max(MINLEN,t.end-t.start); }), gaps=state.clips.map(c=>c.gap||0); let total=0; const gs=durs.map((d,i)=>{ total+=gaps[i]; const s0=total; total+=d; return s0; });
   const pps=8*Math.pow(60,tlZoom/100);
   const widths=durs.map(d=>Math.max(14,d*pps)), left=[]; let x=TLPAD; widths.forEach((w,i)=>{ x+=gaps[i]*pps; left.push(x); x+=w+TLGAP; });
-  const endX=x-TLGAP; const innerW=Math.max(sc.clientWidth-2,endX+TLPAD+Math.round(sc.clientWidth*0.7)); const rowW=innerW-2*TLPAD; tlL={pps,left,w:widths,total,durs,endX,gs,gaps}; $('#tlInner').style.width=innerW+'px';
+  const endX=x-TLGAP, gw=state.out.dir==='boomerang'?total*pps+TLGAP:0; const innerW=Math.max(sc.clientWidth-2,endX+gw+TLPAD+Math.round(sc.clientWidth*0.7)); const rowW=innerW-2*TLPAD; tlL={pps,left,w:widths,total,durs,endX,gs,gaps}; $('#tlInner').style.width=innerW+'px';
   for(const id of ['#tlTrack','#tlRuler','#tlOver','#tlAudio']) $(id).style.width=rowW+'px';
   tr.innerHTML=''; tr.style.gap='0';
   state.clips.forEach((c,i)=>{
@@ -2796,13 +2797,14 @@ function renderClipBar(){
     const hl=document.createElement('i'); hl.className='hdl l'; hl.dataset.h='l'; const hr=document.createElement('i'); hr.className='hdl r'; hr.dataset.h='r';
     b.append(film,gp,hl,hr); tr.appendChild(b);
   });
+  if(gw){ const gh=document.createElement('div'); gh.className='gapsp ghostb'; gh.style.width=(total*pps)+'px'; gh.style.marginLeft='0'; gh.textContent=total*pps>150?'↩ boomerang: plays back in reverse':'↩'; tr.appendChild(gh); }
   const ru=$('#tlRuler'); ru.innerHTML='';
   const steps=[.1,.2,.5,1,2,5,10,15,30,60,120,300,600], step=steps.find(s=>s*pps>=70)||600, minor=step/5;
   const gx=xOfSec;
   const endG=total+(rowW+TLPAD-endX)/pps;
   const lab=g=>step<1?g.toFixed(1)+'s':g>=60?Math.floor(g/60)+':'+String(Math.round(g%60)).padStart(2,'0'):Math.round(g)+'s';
   for(let g=0;g<=endG+1e-9;g+=minor){ const k=Math.round(g/step*1e6)/1e6, major=Math.abs(k-Math.round(k))<1e-4, tk=document.createElement('div'); tk.className='tk'+(major?'':' mn'); tk.style.left=(gx(g)-TLPAD)+'px'; if(major) tk.textContent=lab(g); ru.appendChild(tk); }
-  $('#tlTotal').textContent=n>1?n+' clips · total '+total.toFixed(1)+' s':'Total '+total.toFixed(1)+' s';
+  $('#tlTotal').textContent=(n>1?n+' clips · total '+total.toFixed(1)+' s':'Total '+total.toFixed(1)+' s')+(gw?' → boomerang '+(2*total).toFixed(1)+' s':state.out.dir==='reverse'?' · plays in reverse':'');
   const cur=state.cur; $('#tlDel').disabled=n<2; $('#tlGap').disabled=!((state.clips[cur].gap||0)>0); $('#tlLeft').disabled=cur<1; $('#tlRight').disabled=cur>=n-1;
   const ta=$('#t-all'); if(ta) ta.hidden=n<2;
   renderOverlayTrack(); renderAudioTrack(); updateTimeline();
@@ -2853,7 +2855,7 @@ function renderAudioTrack(){
 // where the playhead is, in pixels inside the timeline
 function xOfSec(g){ const L=tlL, n=L.left.length; for(let i=0;i<n;i++){ const s0=L.gs[i], d=L.durs[i]; if(g<=s0) return L.left[i]-(s0-g)*L.pps; if(g<=s0+d+1e-9) return L.left[i]+(g-s0)*L.pps; } return L.left[n-1]+L.w[n-1]+(g-(L.gs[n-1]+L.durs[n-1]))*L.pps; }
 function secAtX(x){ const L=tlL, n=L.left.length; for(let i=0;i<n;i++){ if(x<L.left[i]) return L.gs[i]-(L.left[i]-x)/L.pps; if(x<=L.left[i]+L.w[i]) return L.gs[i]+(x-L.left[i])/L.pps; } return L.gs[n-1]+L.durs[n-1]+(x-L.endX)/L.pps; }
-function headX(){ const i=state.cur; if(!tlL.left.length||i>=tlL.left.length) return TLPAD; if(state.gb>0) return tlL.left[i]-state.gb*tlL.pps; return tlL.left[i]+clamp((state.t-state.trim.start)*tlL.pps,0,tlL.w[i]); }
+function headX(){ const i=state.cur; if(!tlL.left.length||i>=tlL.left.length) return TLPAD; if(state.bmBack&&state.out.dir==='boomerang') return xOfSec(tlL.total+(tlL.total-globalTime())); if(state.gb>0) return tlL.left[i]-state.gb*tlL.pps; return tlL.left[i]+clamp((state.t-state.trim.start)*tlL.pps,0,tlL.w[i]); }
 function globalTime(){ const g0=tlL.gs&&tlL.gs[state.cur]!=null?tlL.gs[state.cur]:0; if(state.gb>0) return Math.max(0,g0-state.gb); return g0+clamp(state.t-state.trim.start,0,Infinity); }
 // pointer x (page) -> {i, t} : which clip and which time inside its source
 function timeAtX(cx){
@@ -3358,9 +3360,11 @@ const PLAY_ICON='<svg width="16" height="16" viewBox="0 0 24 24" fill="#fff"><pa
 const PAUSE_ICON='<svg width="16" height="16" viewBox="0 0 24 24" fill="#fff"><rect x="6" y="4.5" width="4.5" height="15" rx="1.2"/><rect x="13.5" y="4.5" width="4.5" height="15" rx="1.2"/></svg>';
 $('#playBtn').innerHTML=PLAY_ICON;
 function seekTo(t){ const s=state.src; if(!s) return; state.gb=0; state.t=clamp(t,0,s.duration); if(s.kind==='video') s.el.currentTime=Math.min(state.t,Math.max(0,s.duration-0.001)); }
-state.rate=1; state.gb=0;
+state.rate=1; state.gb=0; state.bmBack=false;
+function bmFlip(){ state.bmBack=!state.bmBack; state.rate=-state.rate; const s=state.src; if(s&&s.kind==='video'){ if(state.rate>0){ s.el.playbackRate=state.rate; if(s.el.paused) s.el.play().catch(()=>{}); } else s.el.pause(); } lastT=performance.now(); }
+function boomEnd(){ if(state.out.dir!=='boomerang'||state.bmBack||state.cur!==state.clips.length-1) return false; state.t=state.trim.end-0.02; seekTo(state.t); bmFlip(); return true; }
 function enterGap(){ const c=state.clips[state.cur], s=state.src; state.gb=c?c.gap||0:0; if(s&&s.kind==='video') s.el.pause(); }
-function setRate(r){ state.rate=r; const sel=$('#pbRate'); if(sel) sel.value=String(r); const s=state.src; if(s&&state.playing&&s.kind==='video'){ if(r>0){ s.el.playbackRate=r; s.el.play().catch(()=>{}); } else s.el.pause(); } lastT=performance.now(); }
+function setRate(r){ state.bmBack=false; state.rate=r; const sel=$('#pbRate'); if(sel) sel.value=String(r); const s=state.src; if(s&&state.playing&&s.kind==='video'){ if(r>0){ s.el.playbackRate=r; s.el.play().catch(()=>{}); } else s.el.pause(); } lastT=performance.now(); }
 $('#pbRate').onchange=e=>setRate(+e.target.value);
 function retreatClip(){ saveActive(); const pv=state.cur-1, c=state.clips[pv]; c.t=Math.max(c.trim.start,c.trim.end-0.02); activate(pv,true,true,true); seekTo(c.t); lastT=performance.now(); }
 function play(){
@@ -3372,7 +3376,7 @@ function play(){
   state.playing=true; if(s.kind==='video'&&state.rate>0){ s.el.playbackRate=state.rate; s.el.play().catch(()=>{}); } else if(s.kind==='video') s.el.pause();
   lastT=performance.now(); $('#playBtn').innerHTML=PAUSE_ICON;
 }
-function pause(){ const s=state.src; state.playing=false; if(s&&s.kind==='video') s.el.pause(); $('#playBtn').innerHTML=PLAY_ICON; }
+function pause(){ const s=state.src; state.playing=false; if(state.bmBack){ state.bmBack=false; state.rate=-state.rate; } if(s&&s.kind==='video') s.el.pause(); $('#playBtn').innerHTML=PLAY_ICON; }
 const toggle=()=>state.playing?pause():play();
 $('#playBtn').onclick=toggle;
 let lastT=0;
@@ -3393,17 +3397,17 @@ function tick(now){
       if(state.gb>0){
         state.gb-=(now-lastT)/1000*state.rate;
         if(state.rate>0){ if(state.gb<=0){ state.gb=0; state.t=state.trim.start; if(s.kind==='video'){ s.el.currentTime=state.trim.start; s.el.playbackRate=state.rate; s.el.play().catch(()=>{}); } } }
-        else{ const g=state.clips[state.cur].gap||0; if(state.gb>=g){ if(state.cur>0){ state.gb=0; retreatClip(); } else{ state.gb=g; pause(); } } }
+        else{ const g=state.clips[state.cur].gap||0; if(state.gb>=g){ if(state.cur>0){ state.gb=0; retreatClip(); } else if(state.bmBack){ state.gb=g; bmFlip(); } else{ state.gb=g; pause(); } } }
       }
       else if(s.kind==='video'&&state.rate>0){
         state.t=s.el.currentTime;
-        if(state.t>=state.trim.end-0.012||s.el.ended){ if(state.clips.length>1) advanceClip(); else{ seekTo(state.trim.start); if((state.clips[0].gap||0)>0) enterGap(); else if(s.el.paused) s.el.play().catch(()=>{}); } }
+        if(state.t>=state.trim.end-0.012||s.el.ended){ if(boomEnd()){} else if(state.clips.length>1) advanceClip(); else{ seekTo(state.trim.start); if((state.clips[0].gap||0)>0) enterGap(); else if(s.el.paused) s.el.play().catch(()=>{}); } }
       }else{
         state.t+=(now-lastT)/1000*state.rate;
         if(state.rate<0){
           if(s.kind==='video'&&!s.el.seeking) s.el.currentTime=clamp(state.t,0,Math.max(0,s.duration-0.001));
-          if(state.t<=state.trim.start){ if((state.clips[state.cur].gap||0)>0){ state.t=state.trim.start; seekTo(state.t); state.gb=0.001; if(s.kind==='video') s.el.pause(); } else if(state.cur>0) retreatClip(); else{ state.t=state.trim.start; seekTo(state.t); pause(); } }
-        }else if(state.t>=state.trim.end){ if(state.clips.length>1) advanceClip(); else{ state.t=state.trim.start; if((state.clips[0].gap||0)>0) state.gb=state.clips[0].gap; } }
+          if(state.t<=state.trim.start){ if((state.clips[state.cur].gap||0)>0){ state.t=state.trim.start; seekTo(state.t); state.gb=0.001; if(s.kind==='video') s.el.pause(); } else if(state.cur>0) retreatClip(); else if(state.bmBack){ state.t=state.trim.start; seekTo(state.t); bmFlip(); } else{ state.t=state.trim.start; seekTo(state.t); pause(); } }
+        }else if(state.t>=state.trim.end){ if(boomEnd()){} else if(state.clips.length>1) advanceClip(); else{ state.t=state.trim.start; if((state.clips[0].gap||0)>0) state.gb=state.clips[0].gap; } }
       }
     }
     lastT=now; draw(); updateTimeline();
