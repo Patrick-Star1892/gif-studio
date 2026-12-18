@@ -48,7 +48,15 @@ header{height:58px;flex:none;display:flex;align-items:center;gap:14px;padding:0 
 .btn.ghost{background:transparent}
 .trimbtn{padding:6px 11px;font-size:12.5px;border-radius:9px;gap:6px;margin-left:6px;border-color:#ffd24d66;color:#ffd24d}
 .trimbtn:hover{background:#ffd24d1f}
-.ver{font-size:10.5px;color:var(--muted);margin-left:8px;opacity:.7;font-weight:500}
+.ver{font-size:10.5px;color:var(--muted);margin-left:8px;opacity:.75;font-weight:600;background:none;border:1px solid var(--line);border-radius:7px;padding:2px 7px;cursor:pointer}
+.ver:hover{color:var(--text);border-color:var(--accent);opacity:1}
+.clogbg{position:fixed;inset:0;z-index:400;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;padding:16px}
+.clogbg[hidden]{display:none}
+.clog{width:min(460px,100%);max-height:80vh;overflow:auto;background:var(--panel2);border:1px solid var(--line);border-radius:16px;padding:18px 20px;box-shadow:0 24px 70px rgba(0,0,0,.6)}
+.clog h3{margin:0 0 12px;font-size:16px;display:flex;justify-content:space-between;align-items:center}
+.clog h3 button{background:none;border:0;color:var(--muted);font-size:18px;cursor:pointer}
+.clog h4{margin:14px 0 4px;font-size:13px}.clog h4 small{color:var(--muted);font-weight:500;margin-left:6px}
+.clog ul{margin:0;padding-left:18px;color:var(--muted);font-size:12.5px;line-height:1.55}
 .undoBtn,.redoBtn{padding:8px 10px}.undoBtn:disabled,.redoBtn:disabled{opacity:.35;cursor:default}
 .tlbar .undoBtn,.tlbar .redoBtn{display:none}
 #trimDock{display:none}
@@ -365,8 +373,9 @@ input[type=range].lv::-moz-range-thumb{box-sizing:border-box;width:20px;height:2
 </head>
 <body>
 
+<div class="clogbg" id="clogBg" hidden><div class="clog" role="dialog" aria-label="Changelog"><h3>What's new <button id="clogX" title="Close">✕</button></h3><h4>A0.1.6</h4><ul><li>Boomerang preview: a ghost block on the timeline and back-and-forth playback</li></ul><h4>A0.1.5</h4><ul><li>Media panel sits beside the preview only, so the timeline gets the full width</li></ul><h4>A0.1.4</h4><ul><li>Undo / redo (buttons, Ctrl+Z, Ctrl+Shift+Z, Ctrl+Y)</li><li>Drag clips by their body</li><li>Trimming leaves empty space instead of shifting clips</li><li>Crop is Free by default for every clip</li><li>Version label in the header</li></ul><h4>A0.1.3</h4><ul><li>Media panel for imports (drag or + to add to the timeline)</li><li>Free clip placement with black gaps, snapping and Close gap</li></ul><h4>A0.1.2</h4><ul><li>Resizable side panel and track-name column</li><li>Theme menu fixed on mobile</li><li>Trim before / after buttons next to the timeline on mobile</li></ul><h4>A0.1.1</h4><ul><li>Mobile layout and scroll-safe sliders and timeline</li><li>Colour themes (Aurora, Ember, Sunset, Mocha, Forest)</li><li>Pinned text and shapes can hide when out of sight, plus cover areas</li><li>Save As dialog, size by height, favicon, GitHub Pages hosting</li></ul><h4>A0.1.0</h4><ul><li>Foundation: GIF (gifski), WebP and MP4 export</li><li>Multi-clip timeline with video, text and sound tracks, zoom and resizable height</li><li>Color tab, text, shapes, emotes and motion pin</li><li>Preview speeds from reverse 8× to forward 8×</li></ul></div></div>
 <header>
-  <div class="brand"><div class="logo"></div><span>GIF Studio</span><small class="ver" title="If this number is old after an update, refresh the page with Ctrl+Shift+R">build 16</small></div>
+  <div class="brand"><div class="logo"></div><span>GIF Studio</span><button class="ver" id="verBtn" title="Version. Click to see what changed. If this is old after an update, refresh with Ctrl+Shift+R">A0.1.6</button></div>
   <div class="fname" id="fname"></div>
   <div class="spacer"></div>
   <button class="btn undoBtn" title="Undo (Ctrl+Z)" disabled><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14L4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg></button><button class="btn redoBtn" title="Redo (Ctrl+Shift+Z or Ctrl+Y)" disabled><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M15 14l5-5-5-5"/><path d="M20 9H10a6 6 0 0 0 0 12h3"/></svg></button>
@@ -4779,6 +4788,7 @@ window.addEventListener('keydown',e=>{
   e.preventDefault(); if(k==='y'||e.shiftKey) histGo(1); else histGo(-1);
 },true);
 histUi();
+{ const bg=$('#clogBg'); $('#verBtn').onclick=()=>{ bg.hidden=false; }; $('#clogX').onclick=()=>{ bg.hidden=true; }; bg.addEventListener('click',e=>{ if(e.target===bg) bg.hidden=true; }); window.addEventListener('keydown',e=>{ if(e.key==='Escape'&&!bg.hidden) bg.hidden=true; }); }
 window.__gifstudio={undo:()=>histGo(-1),redo:()=>histGo(1),hist,histCommit,seekTo,splitAtPlayhead,moveClip,delClip,dupClip,play,pause,state,loadFile,exportGif,addText,frameTimes:()=>frameSeq().map(e=>e.t),frameSeq,activate,addFiles,setTab,applyRatio,onCropChanged,testLevels,TOL,DITHER_AMP};
 })();
 
