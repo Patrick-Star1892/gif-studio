@@ -48,6 +48,7 @@ header{height:58px;flex:none;display:flex;align-items:center;gap:14px;padding:0 
 .btn.ghost{background:transparent}
 .trimbtn{padding:6px 11px;font-size:12.5px;border-radius:9px;gap:6px;margin-left:6px;border-color:#ffd24d66;color:#ffd24d}
 .trimbtn:hover{background:#ffd24d1f}
+#trimDock{display:none}
 .btn.sm{padding:5px 10px;font-size:12px;border-radius:8px}
 .btn.danger:hover{border-color:var(--danger);color:var(--danger)}
 .btn:disabled{opacity:.4;pointer-events:none}
@@ -266,6 +267,9 @@ input[type=range].lv::-moz-range-thumb{box-sizing:border-box;width:20px;height:2
 }
 /* ---- phones & small touch screens (desktop layout is untouched) ---- */
 @media (max-width:700px), (max-width:980px) and (pointer:coarse){
+  #trimDock{display:flex;gap:8px;flex:1 1 100%;margin-top:2px}
+  #trimDock .trimbtn{flex:1;justify-content:center;margin:0;padding:9px 8px;font-size:13px}
+  .tlbar input[type=range]{flex:1;min-width:80px}
   html,body{height:auto;min-height:100%}
   body{overflow:auto;display:block}
   header{position:sticky;top:0;z-index:30;height:52px;gap:8px;padding:0 10px}
@@ -365,6 +369,7 @@ input[type=range].lv::-moz-range-thumb{box-sizing:border-box;width:20px;height:2
         <span style="flex:1"></span>
         <span class="note" id="tlTotal" style="margin:0"></span>
         <button class="btn" id="tlFit" style="padding:3px 10px;font-size:12px">Fit</button><label for="tlZoom">Zoom</label><input type="range" id="tlZoom" min="0" max="100" value="49">
+        <div id="trimDock"></div>
       </div>
       <div class="tlmain"><div class="tlabels" id="tlLabels"></div><div class="tlscroll" id="tlScroll"><div class="tlinner" id="tlInner"><div class="ruler" id="tlRuler"></div><div class="track" id="tlTrack"></div><div class="otrack" id="tlOver"></div><div class="atrack" id="tlAudio"></div><div class="phead" id="tlHead"><i class="hit"></i></div></div></div></div>
       <div class="hints">
@@ -4560,6 +4565,13 @@ window.addEventListener('keydown',e=>{
 
 /* test hook (harmless) */
 window.__gifstudio={seekTo,splitAtPlayhead,moveClip,delClip,dupClip,play,pause,state,loadFile,exportGif,addText,frameTimes:()=>frameSeq().map(e=>e.t),frameSeq,activate,addFiles,setTab,applyRatio,onCropChanged,testLevels,TOL,DITHER_AMP};
+})();
+
+(function(){
+  const mq=window.matchMedia('(max-width:700px), (max-width:980px) and (pointer:coarse)');
+  const dock=document.getElementById('trimDock'), s=document.getElementById('setS'), e=document.getElementById('setE'), rate=document.getElementById('pbRate');
+  const place=()=>{ if(mq.matches){ dock.append(s,e); } else { rate.before(s,e); } };
+  place(); (mq.addEventListener?mq.addEventListener('change',place):mq.addListener(place));
 })();
 </script>
 </body>
