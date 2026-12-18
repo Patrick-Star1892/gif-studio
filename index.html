@@ -54,7 +54,7 @@ header{height:58px;flex:none;display:flex;align-items:center;gap:14px;padding:0 
 .btn:disabled{opacity:.4;pointer-events:none}
 
 /* layout */
-main{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) 372px}
+main{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) min(var(--sw,372px),62vw)}
 .left{display:flex;flex-direction:column;min-width:0;min-height:0}
 .stage{flex:1;min-height:0;position:relative;display:flex;align-items:center;justify-content:center;padding:22px;
   background:radial-gradient(1200px 600px at 50% -10%,#171b2b 0,transparent 70%),var(--bg)}
@@ -92,8 +92,15 @@ main{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) 372px}
 .gf.mod .gr{visibility:visible}.gf.mod .gv{color:var(--accent);font-weight:700}
 .gd{font-size:11.5px;color:var(--muted);margin-top:1px;line-height:1.35}
 .gh{margin:18px 0 10px;font-size:11px;letter-spacing:.09em;text-transform:uppercase;color:var(--muted);font-weight:700}
-.tlmain{display:flex;margin:0 14px}
-.tlabels{flex:none;width:68px;background:var(--tl);border:1px solid var(--line);border-right:0;border-radius:12px 0 0 12px;overflow:hidden}
+.tlmain{display:flex;margin:0 14px;position:relative}
+.sidegrip{position:absolute;left:-5px;top:0;bottom:0;width:10px;cursor:ew-resize;z-index:25;touch-action:none}
+.sidegrip::after{content:"";position:absolute;left:4px;top:50%;width:3px;height:44px;margin-top:-22px;border-radius:3px;background:#3a4258;transition:.15s}
+.sidegrip:hover::after,.sidegrip.drag::after{background:var(--accent)}
+.lblgrip{position:absolute;top:0;bottom:0;left:calc(var(--lw,68px) - 4px);width:9px;cursor:ew-resize;z-index:15;touch-action:none}
+.lblgrip::after{content:"";position:absolute;left:3px;top:50%;height:26px;width:3px;margin-top:-13px;border-radius:3px;background:#3a4258;opacity:0;transition:.15s}
+.lblgrip:hover::after,.lblgrip.drag::after{opacity:1;background:var(--accent)}
+body.resizing{user-select:none;cursor:ew-resize}
+.tlabels{flex:none;width:var(--lw,68px);background:var(--tl);border:1px solid var(--line);border-right:0;border-radius:12px 0 0 12px;overflow:hidden}
 .tll{display:flex;align-items:center;justify-content:center;text-align:center;font-size:10.5px;font-weight:600;letter-spacing:.02em;color:var(--muted);border-bottom:1px solid var(--line2);padding:0 4px;line-height:1.15}
 .tlscroll{position:relative;flex:1;min-width:0;overflow-x:auto;overflow-y:hidden;background:var(--tl);border:1px solid var(--line);border-radius:0 12px 12px 0}
 .otrack{position:relative;min-height:30px;border-top:1px solid var(--line2)}
@@ -160,7 +167,7 @@ main{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) 372px}
 kbd{background:var(--panel3);border:1px solid var(--line);border-bottom-width:2px;border-radius:5px;padding:0 5px;font:11px ui-monospace,monospace;color:var(--text)}
 
 /* sidebar */
-aside{border-left:1px solid var(--line);background:var(--panel);display:flex;flex-direction:column;min-height:0}
+aside{position:relative;border-left:1px solid var(--line);background:var(--panel);display:flex;flex-direction:column;min-height:0}
 .tabs{display:flex;padding:10px 8px 0;gap:2px;border-bottom:1px solid var(--line);flex:none}
 .tab{flex:1;min-width:0;font-size:13px;background:none;border:0;padding:11px 2px;border-radius:10px 10px 0 0;color:var(--muted);font-weight:600;cursor:pointer;position:relative;display:flex;align-items:center;justify-content:center;gap:5px}
 .tab:hover{color:var(--text)}
@@ -260,6 +267,7 @@ input[type=range].lv::-moz-range-thumb{box-sizing:border-box;width:20px;height:2
 .toast.show{opacity:1;transform:translate(-50%,0)}
 
 @media (max-width:980px){
+  .sidegrip,.lblgrip{display:none}
   body{overflow:auto}
   main{grid-template-columns:1fr;display:flex;flex-direction:column}
   .stage{min-height:46vh}
@@ -371,7 +379,7 @@ input[type=range].lv::-moz-range-thumb{box-sizing:border-box;width:20px;height:2
         <button class="btn" id="tlFit" style="padding:3px 10px;font-size:12px">Fit</button><label for="tlZoom">Zoom</label><input type="range" id="tlZoom" min="0" max="100" value="49">
         <div id="trimDock"></div>
       </div>
-      <div class="tlmain"><div class="tlabels" id="tlLabels"></div><div class="tlscroll" id="tlScroll"><div class="tlinner" id="tlInner"><div class="ruler" id="tlRuler"></div><div class="track" id="tlTrack"></div><div class="otrack" id="tlOver"></div><div class="atrack" id="tlAudio"></div><div class="phead" id="tlHead"><i class="hit"></i></div></div></div></div>
+      <div class="tlmain"><div class="tlabels" id="tlLabels"></div><div class="tlscroll" id="tlScroll"><div class="tlinner" id="tlInner"><div class="ruler" id="tlRuler"></div><div class="track" id="tlTrack"></div><div class="otrack" id="tlOver"></div><div class="atrack" id="tlAudio"></div><div class="phead" id="tlHead"><i class="hit"></i></div></div></div><div class="lblgrip" id="lblGrip" title="Drag to resize the track names (double-click to reset)"></div></div>
       <div class="hints">
         <span>Drag on the timeline or the <b style="color:#fff">white line</b> to seek · <b style="color:#ffd24d">yellow edges</b> trim · drag a clip's <b>top strip</b> to reorder · drag text/shape bars to retime them</span>
         <span><kbd>S</kbd> split</span><span><kbd>J</kbd><kbd>K</kbd><kbd>L</kbd> reverse / pause / faster</span><span><kbd>Space</kbd> play</span><span><kbd>I</kbd>/<kbd>O</kbd> trim before/after the white line</span><span><kbd>←</kbd><kbd>→</kbd> step frame</span>
@@ -380,6 +388,7 @@ input[type=range].lv::-moz-range-thumb{box-sizing:border-box;width:20px;height:2
   </section>
 
   <aside>
+    <div class="sidegrip" id="sideGrip" title="Drag left or right to resize this panel (double-click to reset)"></div>
     <nav class="tabs">
       <button class="tab on" data-tab="crop"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2v14a2 2 0 0 0 2 2h14M2 6h14a2 2 0 0 1 2 2v14"/></svg>Crop</button>
       <button class="tab" data-tab="color"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 3v18M12 12a5 5 0 0 0 0-9" fill="currentColor" stroke="none"/></svg>Color</button>
@@ -2822,6 +2831,22 @@ try{ const sv=+localStorage.getItem('gs_tlx'); if(sv>0) applyTlSize(sv); }catch(
 $('#tlFit').onclick=()=>{ const sc=$('#tlScroll'), tot=tlL.total||1, want=(sc.clientWidth-2*TLPAD-TLGAP*(state.clips.length-1))/tot*0.92; tlZoom=clamp(Math.round(100*Math.log(want/8)/Math.log(60)),0,100); $('#tlZoom').value=tlZoom; renderClipBar(); sc.scrollLeft=0; };
 $('#tlZoom').addEventListener('input',e=>{ tlZoom=+e.target.value; renderClipBar(); const sc=$('#tlScroll'), hx=headX(); sc.scrollLeft=Math.max(0,hx-sc.clientWidth/2); });
 window.addEventListener('resize',()=>{ if(state.src) renderClipBar(); });
+
+// ---- desktop panel resizing (side panel width, track-name column) ----
+{ const root=document.documentElement, dock=$('#dock');
+  const mk=(grip,prop,def,min,max,getBase,dir,store,after)=>{
+    let d=null; const apply=v=>{ v=Math.round(clamp(v,min,max())); (prop==='--sw'?root:dock).style.setProperty(prop,v+'px'); d&&(d.v=v); after&&after(); return v; };
+    try{ const sv=+localStorage.getItem(store); if(sv>0) apply(sv); }catch(e){}
+    grip.addEventListener('pointerdown',e=>{ e.preventDefault(); grip.setPointerCapture(e.pointerId); grip.classList.add('drag'); document.body.classList.add('resizing'); d={x:e.clientX,b:getBase(),v:getBase()}; });
+    grip.addEventListener('pointermove',e=>{ if(d) apply(d.b+dir*(e.clientX-d.x)); });
+    const up=()=>{ if(!d) return; const v=d.v; d=null; grip.classList.remove('drag'); document.body.classList.remove('resizing'); try{ localStorage.setItem(store,String(v)); }catch(e){} };
+    grip.addEventListener('pointerup',up); grip.addEventListener('pointercancel',up);
+    grip.addEventListener('dblclick',()=>{ (prop==='--sw'?root:dock).style.removeProperty(prop); try{ localStorage.removeItem(store); }catch(e){} after&&after(); });
+  };
+  mk($('#sideGrip'),'--sw',372,300,()=>Math.min(760,window.innerWidth-460),()=>$('aside').getBoundingClientRect().width,-1,'gs_sw');
+  mk($('#lblGrip'),'--lw',68,44,()=>180,()=>$('#tlLabels').getBoundingClientRect().width,1,'gs_lw',()=>{ if(state.src) renderClipBar(); });
+  let raf=0; new ResizeObserver(()=>{ cancelAnimationFrame(raf); raf=requestAnimationFrame(()=>{ if(state.src&&tlL.left.length) renderClipBar(); }); }).observe($('#tlScroll'));
+}
 const tlInner=$('#tlInner');
 tlInner.addEventListener('pointerdown',e=>{
   if(!state.src||e.button>0) return;
