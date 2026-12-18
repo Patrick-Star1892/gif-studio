@@ -48,6 +48,7 @@ header{height:58px;flex:none;display:flex;align-items:center;gap:14px;padding:0 
 .btn.ghost{background:transparent}
 .trimbtn{padding:6px 11px;font-size:12.5px;border-radius:9px;gap:6px;margin-left:6px;border-color:#ffd24d66;color:#ffd24d}
 .trimbtn:hover{background:#ffd24d1f}
+.ver{font-size:10.5px;color:var(--muted);margin-left:8px;opacity:.7;font-weight:500}
 .undoBtn,.redoBtn{padding:8px 10px}.undoBtn:disabled,.redoBtn:disabled{opacity:.35;cursor:default}
 .tlbar .undoBtn,.tlbar .redoBtn{display:none}
 #trimDock{display:none}
@@ -309,7 +310,7 @@ input[type=range].lv::-moz-range-thumb{box-sizing:border-box;width:20px;height:2
 }
 /* ---- phones & small touch screens (desktop layout is untouched) ---- */
 @media (max-width:700px), (max-width:980px) and (pointer:coarse){
-  header .undoBtn,header .redoBtn{display:none}
+  header .undoBtn,header .redoBtn,.ver{display:none}
   .tlbar .undoBtn,.tlbar .redoBtn{display:inline-flex}
   #trimDock{display:flex;gap:8px;flex:1 1 100%;margin-top:2px}
   #trimDock .trimbtn{flex:1;justify-content:center;margin:0;padding:9px 8px;font-size:13px}
@@ -361,7 +362,7 @@ input[type=range].lv::-moz-range-thumb{box-sizing:border-box;width:20px;height:2
 <body>
 
 <header>
-  <div class="brand"><div class="logo"></div><span>GIF Studio</span></div>
+  <div class="brand"><div class="logo"></div><span>GIF Studio</span><small class="ver" title="If this number is old after an update, refresh the page with Ctrl+Shift+R">build 14</small></div>
   <div class="fname" id="fname"></div>
   <div class="spacer"></div>
   <button class="btn undoBtn" title="Undo (Ctrl+Z)" disabled><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14L4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg></button><button class="btn redoBtn" title="Redo (Ctrl+Shift+Z or Ctrl+Y)" disabled><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M15 14l5-5-5-5"/><path d="M20 9H10a6 6 0 0 0 0 12h3"/></svg></button>
